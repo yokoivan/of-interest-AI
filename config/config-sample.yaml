@@ -1,0 +1,20 @@
+search:
+  article_age_days: 10
+
+llm:
+  model: gpt-5.4-nano-2026-03-17
+
+embedding:
+  embedding_model: text-embedding-3-small
+
+email:
+  sender: samplesender@gmail.com
+
+  recipients:
+    - samplereceiver1@gmail.com
+    - samplereceiver2@gmail.com
+
+keywords:
+  - first keyword
+  - second keyword
+  - third keyword
