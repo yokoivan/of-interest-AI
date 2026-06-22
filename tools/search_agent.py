@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 # CONSTANTS FROM SETTINGS
 KEYWORDS = settings.keywords
 ARTICLE_AGE = settings.search.article_age_days
+LANG = settings.language.lang
+LANGCODE = settings.language.langcode
+LANGMETHOD = settings.language.langmethod
+FOREIGN_NAME = settings.language.foreign
 
 # PATHS
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,10 +31,10 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(exist_ok=True)
 
 # HELPERS
-KOREAN_PATTERN = re.compile(r"[\uac00-\ud7af]")
+FOREIGN_PATTERN = re.compile(rf"[{LANGMETHOD}]")
 
-def is_korean_keyword(keyword: str) -> bool:
-    return bool(KOREAN_PATTERN.search(keyword))
+def is_foreign_keyword(keyword: str) -> bool:
+    return bool(FOREIGN_PATTERN.search(keyword))
 
 def get_time_limit() -> datetime:
     return datetime.now(timezone.utc) - timedelta(days=ARTICLE_AGE)
@@ -40,10 +44,10 @@ def fetch_google_news_rss(keyword: str) -> list[dict]:
     """Fetch news articles from Google News RSS feed for a given keyword."""
 
     encoded_query = quote_plus(keyword)
-    is_korean = is_korean_keyword(keyword)
+    is_foreign = is_foreign_keyword(keyword)
 
-    if is_korean:
-        url = f"https://news.google.com/rss/search?q={encoded_query}&hl=ko&gl=KR"
+    if is_foreign:
+        url = f"https://news.google.com/rss/search?q={encoded_query}&hl={LANG}&gl={LANGCODE}"
     else:
         url = f"https://news.google.com/rss/search?q={encoded_query}&hl=en&gl=US"
 
@@ -73,7 +77,7 @@ def fetch_google_news_rss(keyword: str) -> list[dict]:
             "content": entry.get("summary", ""),
             "publishedAt": published_date.isoformat(),
             "source": getattr(entry, "source", {}).get("title", "Unknown") if hasattr(entry, "source") else "Unknown",
-            "language": "Korean" if is_korean else "English"
+            "language": FOREIGN_NAME if is_foreign else "English"
         })
 
     return articles
@@ -106,6 +110,6 @@ def search_articles(keywords: list[str]) -> list[dict]:
 
     return all_results
 
-# ENTRYPOINT
+# Test run entrypoint
 if __name__ == "__main__":
     search_articles(KEYWORDS)

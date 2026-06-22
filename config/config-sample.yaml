@@ -1,5 +1,5 @@
 search:
-  article_age_days: 10
+  article_age_days: 15
 
 llm:
   model: gpt-5.4-nano-2026-03-17
@@ -13,6 +13,16 @@ email:
   recipients:
     - samplereceiver1@gmail.com
     - samplereceiver2@gmail.com
+
+language:
+  foreign: Korean
+  lang: ko
+  langcode: KR
+  langmethod: \uac00-\ud7af
+
+translations:
+  foreign word 1: English word 1
+  foreign word 2: English word 2
 
 keywords:
   - first keyword

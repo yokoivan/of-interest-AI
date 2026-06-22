@@ -41,8 +41,7 @@ def _verify_and_filter_by_date(articles, max_age_days=ARTICLE_AGE):
     verified_list = []
 
     time_limit = (
-        datetime.now(timezone.utc)
-        - timedelta(days=max_age_days)
+        datetime.now(timezone.utc) - timedelta(days=max_age_days)
     )
 
     for article_data in articles:
@@ -52,7 +51,6 @@ def _verify_and_filter_by_date(articles, max_age_days=ARTICLE_AGE):
             article_parser.parse()
 
             real_publish_date = article_parser.publish_date
-
             verified_date = real_publish_date
 
             if verified_date is None:
@@ -93,61 +91,6 @@ def _verify_and_filter_by_date(articles, max_age_days=ARTICLE_AGE):
     return verified_list
 
 # LLM RELEVANCE FILTER
-def _filter_by_llm_relevance(articles):
-    if not articles:
-        return []
-
-    relevant_list = []
-
-    for article in articles:
-        try:
-            prompt = (
-                f"Determine if the following news article "
-                f"is relevant to the name keyword "
-                f"/ product keyword: "
-                f"'{article['keyword']}'. "
-                "Return only 'yes' or 'no'.\n\n"
-                f"Title: {article.get('title', '')}\n"
-                f"Content: {article.get('content', '')}"
-            )
-
-            response = client.chat.completions.create(
-                model=LLM_MODEL,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": "You are a news relevance filter.",
-                    },
-                    {
-                        "role": "user",
-                        "content": prompt,
-                    },
-                ],
-                max_tokens=5,
-                temperature=0.2,
-            )
-
-            if (
-                "yes"
-                in response.choices[0]
-                .message.content.strip()
-                .lower()
-            ):
-                relevant_list.append(article)
-
-        except Exception as e:
-            print(
-                f"Error during LLM relevance check: {e}"
-            )
-            continue
-
-    print(
-        f"Filtered by LLM relevance: "
-        f"{len(articles)} -> {len(relevant_list)} articles."
-    )
-
-    return relevant_list
-
 def _filter_by_llm_relevance_summaries(articles):
     if not articles:
         return []
@@ -188,8 +131,6 @@ def _filter_by_llm_relevance_summaries(articles):
                         "content": prompt,
                     },
                 ],
-                max_tokens=5,
-                temperature=0.2,
             )
 
             if (
@@ -295,64 +236,6 @@ def _remove_duplicates_by_summary_embedding(
 
     print(
         f"Deduplicated with summary embeddings: "
-        f"{len(articles)} -> {len(unique_list)} articles."
-    )
-
-    return unique_list
-
-def _remove_duplicates_by_embedding(
-    articles,
-    threshold=SIMILARITY_THRESHOLD,
-):
-    if not articles:
-        return []
-
-    texts = [
-        f"{article.get('title', '')}\n"
-        f"{article.get('content', '')}"
-        for article in articles
-    ]
-
-    embeddings = get_embeddings(texts)
-
-    if (
-        not embeddings
-        or len(embeddings) != len(articles)
-    ):
-        return articles
-
-    cosine_sim_matrix = cosine_similarity(
-        np.array(embeddings)
-    )
-
-    unique_list = []
-    processed_indices = set()
-
-    for i in range(len(articles)):
-        if i in processed_indices:
-            continue
-
-        similar_indices = np.where(
-            cosine_sim_matrix[i] >= threshold
-        )[0]
-
-        similar_group = [
-            articles[j]
-            for j in similar_indices
-        ]
-
-        best_article = max(
-            similar_group,
-            key=lambda x: len(
-                x.get("content", "")
-            ),
-        )
-
-        unique_list.append(best_article)
-        processed_indices.update(similar_indices)
-
-    print(
-        f"Deduplicated with embeddings: "
         f"{len(articles)} -> {len(unique_list)} articles."
     )
 

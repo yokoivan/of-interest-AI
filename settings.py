@@ -20,11 +20,21 @@ class EmailConfig(BaseModel):
     recipients: list[str]
 
 
+class LanguageConfig(BaseModel):
+    foreign: str
+    lang: str
+    langcode: str
+    langmethod: str
+
+
 class AppConfig(BaseModel):
     keywords: list[str]
+    translations: dict[str, str] = {}
     search: SearchConfig
     llm: LLMConfig
+    embedding: EmbeddingConfig
     email: EmailConfig
+    language: LanguageConfig
 
 
 CONFIG_PATH = Path("config/config.yaml")
