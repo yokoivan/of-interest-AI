@@ -6,7 +6,7 @@ def format_results(articles):
 
     for article in articles:
         formatted_data.append({
-            "Article Date": article.get("publishedAt", "Unknown"),
+            "Article Date": article.get("publishedAt", "Unknown")[:10],
             "Keyword": article.get("keyword", "Unknown"),
             "Original Title": article.get("title", "No Title Available"),
             "Summarized Content": article.get("summary", "No summary available"),
